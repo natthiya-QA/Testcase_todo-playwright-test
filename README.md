@@ -16,22 +16,22 @@
 
 4. **ติดตั้ง Browser สำหรับ Playwright**:
    ```
-  npx playwright install
+   npx playwright install
 
 5. **รันเทสทั้งหมดและดูผลบนเบราว์เซอร์ (Headed mode)**:
    ```
-  npx playwright test --headed
+   npx playwright test --headed
 
 6. **ดูรายงานผลการทดสอบ (HTML Report)**:
    ```
-  npx playwright show-report
+   npx playwright show-report
 
 7. **รายการ Test Cases ที่ออกแบบไว้**
    ```
-  TC-01: เพิ่มรายการใหม่และตรวจสอบความถูกต้อง (Positive)
-  TC-02: ลบรายการในหน้า TO-DO TASKS (Positive)
-  TC-03: ย้ายรายการและลบในหน้า COMPLETED (Positive)
-  TC-04: ตรวจสอบกรณีไม่กรอกข้อมูล (Negative)
-  TC-05: ตรวจสอบการจัดการอักขระพิเศษ (Negative)
+   TC-01: เพิ่มรายการใหม่และตรวจสอบความถูกต้อง (Positive)
+   TC-02: ลบรายการในหน้า TO-DO TASKS (Positive)
+   TC-03: ย้ายรายการและลบในหน้า COMPLETED (Positive)
+   TC-04: ตรวจสอบกรณีไม่กรอกข้อมูล (Negative)
+   TC-05: ตรวจสอบการจัดการอักขระพิเศษ (Negative)
 
 
