@@ -11,7 +11,7 @@ test.describe('To-Do List Automation Testing', () => {
 
   // --- POSITIVE CASES ---
   test('TC-01: Positive - สามารถเพิ่มรายการด้วยตัวอักษรปกติและตัวเลขได้', async () => {
-    const task = '#tc01-ทดสอบ add item'; // ข้อมูลจากภาพหน้าจอ
+    const task = '#tc01-ทดสอบ add item';
     await todoPage.addItem(task);
     await todoPage.todoTasksTab.click();
     await expect(todoPage.todoListItems).toContainText(task);
@@ -26,7 +26,7 @@ test.describe('To-Do List Automation Testing', () => {
 
     await todoPage.deleteTaskInTodo(task); 
 
-    // เช็คว่ารายการนั้นต้องไม่มีอยู่ในหน้าจอ (หรือลดจำนวนลง)
+    // เช็คว่ารายการนั้นต้องไม่มีอยู่แล้ว (หรือลดจำนวนลง)
     //await expect(todoPage.todoListItems).not.toContainText(task);
 
     // แก้จาก todoListItems เป็น todoContainer
@@ -69,7 +69,7 @@ test.describe('To-Do List Automation Testing', () => {
     await todoPage.addItem(specialTask);
     await todoPage.todoTasksTab.click();
     
-    // ระบบควรแสดงผลอักขระพิเศษได้ถูกต้องตามภาพ
+    // ระบบควรแสดงผลอักขระพิเศษ
     await expect(todoPage.todoListItems).toContainText(specialTask);
   });
 
