@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DailyQA Desk — Daily Work & Note Board</title>
+  <style>
+    :root {
+      --bg-paper: #FAF8F5;
+      --bg-surface: #FFFFFF;
+      --bg-brown-soft: #EFECE6;
+      --bg-brown-mid: #E2D9CE;
+      --ink-black: #1C1917;
+      --ink-muted: #57534E;
+      --brown-accent: #5C4033;
+      --brown-accent-hover: #432E24;
+      --border-brown: #D6CFC7;
+      --status-todo: #78716C;
+      --status-progress: #854D0E;
+      --status-done: #1C1917;
+    }
+
+    * { box-sizing: border-box; }
+
+    body.theme-espresso {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+      background: var(--bg-paper);
+      color: var(--ink-black);
+      line-height: 1.5;
+    }
+
+    .topbar {
+      background: var(--ink-black);
+      color: var(--bg-paper);
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 3px solid var(--brown-accent);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: 0.2px;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: #D6CFC7;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-brown);
+      border-left: 4px solid var(--brown-accent);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+
+    .kpi-label {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .kpi-value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--ink-black);
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-brown);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .task-form-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    @media (max-width: 900px) {
+      .task-form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-black);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border-brown);
+      border-radius: 6px;
+      background: var(--bg-paper);
+      color: var(--ink-black);
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--brown-accent);
+      outline-offset: 1px;
+    }
+
+    .btn {
+      padding: 9px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border-brown);
+      background: var(--bg-brown-soft);
+      color: var(--ink-black);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: var(--bg-brown-mid); }
+
+    .btn-primary {
+      background: var(--brown-accent);
+      color: #FFFFFF;
+      border-color: var(--brown-accent);
+    }
+
+    .btn-primary:hover { background: var(--brown-accent-hover); }
+
+    .btn-danger {
+      background: #FFFFFF;
+      color: #7F1D1D;
+      border-color: #FCA5A5;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 960px) {
+      .board-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .column-card {
+      background: var(--bg-brown-soft);
+      border: 1px solid var(--border-brown);
+      border-radius: 10px;
+      padding: 12px;
+      min-height: 280px;
+    }
+
+    .column-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 2px solid var(--border-brown);
+    }
+
+    .column-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .column-count {
+      background: var(--ink-black);
+      color: var(--bg-paper);
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-brown);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .task-card.is-done {
+      opacity: 0.85;
+      border-style: dashed;
+    }
+
+    .task-card.is-selected {
+      outline: 2px solid var(--brown-accent);
+    }
+
+    .task-title {
+      margin: 0 0 6px;
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .task-note {
+      margin: 0 0 10px;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      white-space: pre-wrap;
+    }
+
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+      font-size: 0.76rem;
+    }
+
+    .badge {
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--bg-brown-soft);
+      border: 1px solid var(--border-brown);
+    }
+
+    .task-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 0.88rem;
+      padding: 24px 8px;
+    }
+
+    .is-hidden { display: none !important; }
+
+    .selector-hint {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body class="theme-espresso">
+  <header class="topbar">
+    <div>
+      <h1 class="brand-title" data-testid="app-title">DailyQA Desk</h1>
+      <p class="brand-sub">บอร์ดจดงานรายวัน &amp; โน้ตส่วนตัวสำหรับซ้อม Playwright E2E (localStorage)</p>
+    </div>
+    <div class="toolbar-actions">
+      <button type="button" class="btn" id="load-sample-btn" data-testid="load-sample-btn">Load Sample Data</button>
+      <button type="button" class="btn" id="export-json-btn" data-testid="export-json-btn">Export JSON</button>
+      <label class="btn" for="import-json-input" data-testid="import-json-label">Import JSON</label>
+      <input type="file" id="import-json-input" data-testid="import-json-input" accept="application/json" class="is-hidden" />
+      <button type="button" class="btn btn-danger" id="reset-demo-btn" data-testid="reset-demo-btn">Reset Demo</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-grid" aria-label="KPI Dashboard">
+      <div class="kpi-card">
+        <div class="kpi-label">งานทั้งหมด</div>
+        <div class="kpi-value" id="kpi-total" data-testid="kpi-total">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">To Do</div>
+        <div class="kpi-value" id="kpi-todo" data-testid="kpi-todo">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">In Progress</div>
+        <div class="kpi-value" id="kpi-progress" data-testid="kpi-progress">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Done</div>
+        <div class="kpi-value" id="kpi-done" data-testid="kpi-done">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">โน้ตวันนี้</div>
+        <div class="kpi-value" id="kpi-notes-today" data-testid="kpi-notes-today">0</div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Add Task Form">
+      <form id="task-form" data-testid="task-form">
+        <div class="task-form-grid">
+          <div class="field-group">
+            <label for="task-title">ชื่องาน / หัวข้อโน้ต (ภาษาไทย)</label>
+            <input type="text" id="task-title" name="title" data-testid="task-title-input" placeholder="เช่น ตรวจ regression หน้า CMS ก่อน release" required />
+          </div>
+          <div class="field-group">
+            <label for="task-status">สถานะ</label>
+            <select id="task-status" name="status" data-testid="task-status-select">
+              <option value="todo">To Do</option>
+              <option value="in_progress">In Progress</option>
+              <option value="done">Done</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="task-priority">ความสำคัญ</label>
+            <select id="task-priority" name="priority" data-testid="task-priority-select">
+              <option value="high">High</option>
+              <option value="medium" selected>Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="task-tag">แท็ก</label>
+            <input type="text" id="task-tag" name="tag" data-testid="task-tag-input" placeholder="เช่น QA, Note" />
+          </div>
+          <button type="submit" class="btn btn-primary" id="add-task-btn" data-testid="add-task-btn">+ เพิ่มงาน</button>
+        </div>
+        <div class="field-group" style="margin-top: 10px;">
+          <label for="task-note">โน้ตเพิ่มเติม</label>
+          <textarea id="task-note" name="note" rows="2" data-testid="task-note-input" placeholder="บันทึกผลเทสต์สั้น ๆ หรือจุดที่ต้องตามต่อ"></textarea>
+        </div>
+        <div class="selector-hint">
+          Selectors พร้อมใช้: <code>[data-testid="task-title-input"]</code>, <code>[data-testid="add-task-btn"]</code>, <code>[data-testid="column-todo"]</code>, <code>[data-testid="kpi-done"]</code>
+        </div>
+      </form>
+    </section>
+
+    <section class="filter-bar" aria-label="Filters">
+      <input type="search" id="search-input" data-testid="search-input" placeholder="ค้นหาชื่องาน โน้ต หรือแท็ก..." style="max-width: 320px;" />
+      <select id="filter-priority" data-testid="filter-priority" style="max-width: 180px;">
+        <option value="all">ทุกความสำคัญ</option>
+        <option value="high">High</option>
+        <option value="medium">Medium</option>
+        <option value="low">Low</option>
+      </select>
+      <span id="status-message" data-testid="status-message" style="font-size: 0.85rem; color: var(--ink-muted);"></span>
+    </section>
+
+    <section class="board-grid" aria-label="Kanban Board">
+      <div class="column-card" data-column="todo" data-testid="column-todo">
+        <div class="column-header">
+          <h2 class="column-title">To Do</h2>
+          <span class="column-count" data-testid="count-todo">0</span>
+        </div>
+        <div class="task-list" id="list-todo" data-testid="list-todo"></div>
+      </div>
+
+      <div class="column-card" data-column="in_progress" data-testid="column-in-progress">
+        <div class="column-header">
+          <h2 class="column-title">In Progress</h2>
+          <span class="column-count" data-testid="count-in-progress">0</span>
+        </div>
+        <div class="task-list" id="list-in-progress" data-testid="list-in-progress"></div>
+      </div>
+
+      <div class="column-card" data-column="done" data-testid="column-done">
+        <div class="column-header">
+          <h2 class="column-title">Done</h2>
+          <span class="column-count" data-testid="count-done">0</span>
+        </div>
+        <div class="task-list" id="list-done" data-testid="list-done"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'dailyqa_desk_tasks_v1';
+
+    const SAMPLE_TASKS = [
+      {
+        id: 'sample-1',
+        title: 'ตรวจ Smoke Test หน้าสร้างบทความหลังอัปเดต',
+        note: 'เช็กการแสดงผลภาษาไทยและปุ่มบันทึก',
+        status: 'todo',
+        priority: 'high',
+        tag: 'Regression',
+        createdDate: todayISO()
+      },
+      {
+        id: 'sample-2',
+        title: 'ซ้อมเขียน Page Object Model สำหรับฟอร์มกรองข้อมูล',
+        note: 'เน้นใช้ data-testid ให้ครบ',
+        status: 'in_progress',
+        priority: 'medium',
+        tag: 'Playwright',
+        createdDate: todayISO()
+      },
+      {
+        id: 'sample-3',
+        title: 'อัปเดต README และเตรียมลิงก์พอร์ตสัมภาษณ์',
+        note: 'ตรวจแล้วว่าไม่มีข้อมูลภายใน',
+        status: 'done',
+        priority: 'low',
+        tag: 'Portfolio',
+        createdDate: todayISO()
+      }
+    ];
+
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    let tasks = loadTasks();
+    let selectedId = null;
+
+    function loadTasks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveTasks(msg = '') {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+      if (msg) {
+        document.getElementById('status-message').textContent = msg;
+      }
+      render();
+    }
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderKpis() {
+      const today = todayISO();
+      const total = tasks.length;
+      const todo = tasks.filter((t) => t.status === 'todo').length;
+      const progress = tasks.filter((t) => t.status === 'in_progress').length;
+      const done = tasks.filter((t) => t.status === 'done').length;
+      const notesToday = tasks.filter((t) => t.note && t.note.trim() && t.createdDate === today).length;
+
+      document.getElementById('kpi-total').textContent = String(total);
+      document.getElementById('kpi-todo').textContent = String(todo);
+      document.getElementById('kpi-progress').textContent = String(progress);
+      document.getElementById('kpi-done').textContent = String(done);
+      document.getElementById('kpi-notes-today').textContent = String(notesToday);
+
+      document.querySelector('[data-testid="count-todo"]').textContent = String(todo);
+      document.querySelector('[data-testid="count-in-progress"]').textContent = String(progress);
+      document.querySelector('[data-testid="count-done"]').textContent = String(done);
+    }
+
+    function render() {
+      renderKpis();
+
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      const priorityFilter = document.getElementById('filter-priority').value;
+
+      const columns = {
+        todo: document.getElementById('list-todo'),
+        in_progress: document.getElementById('list-in-progress'),
+        done: document.getElementById('list-done')
+      };
+
+      Object.values(columns).forEach((el) => { el.innerHTML = ''; });
+
+      const filtered = tasks.filter((t) => {
+        const matchPriority = priorityFilter === 'all' || t.priority === priorityFilter;
+        const hay = `${t.title} ${t.note || ''} ${t.tag || ''}`.toLowerCase();
+        const matchSearch = !q || hay.includes(q);
+        return matchPriority && matchSearch;
+      });
+
+      filtered.forEach((task) => {
+        const card = document.createElement('article');
+        card.className = [
+          'task-card',
+          task.status === 'done' ? 'is-done' : '',
+          task.id === selectedId ? 'is-selected' : ''
+        ].filter(Boolean).join(' ');
+        card.dataset.testid = `task-card-${task.id}`;
+        card.dataset.status = task.status;
+
+        const nextStatus =
+          task.status === 'todo' ? 'in_progress' :
+          task.status === 'in_progress' ? 'done' : 'todo';
+        const nextLabel =
+          nextStatus === 'in_progress' ? 'ย้ายไป In Progress' :
+          nextStatus === 'done' ? 'ทำเสร็จ (Done)' : 'ย้ายกลับ To Do';
+
+        card.innerHTML = `
+          <h3 class="task-title" data-testid="task-title">${escapeHtml(task.title)}</h3>
+          ${task.note ? `<p class="task-note" data-testid="task-note">${escapeHtml(task.note)}</p>` : ''}
+          <div class="task-meta">
+            <span class="badge" data-testid="task-priority">${escapeHtml(task.priority)}</span>
+            ${task.tag ? `<span class="badge" data-testid="task-tag">${escapeHtml(task.tag)}</span>` : ''}
+          </div>
+          <div class="task-actions">
+            <button type="button" class="btn" data-action="move" data-next="${nextStatus}" data-testid="move-task-btn">${nextLabel}</button>
+            <button type="button" class="btn" data-action="edit" data-testid="edit-task-btn">แก้ไข</button>
+            <button type="button" class="btn btn-danger" data-action="delete" data-testid="delete-task-btn">ลบ</button>
+          </div>
+        `;
+
+        card.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) {
+            selectedId = selectedId === task.id ? null : task.id;
+            render();
+            return;
+          }
+          const action = btn.dataset.action;
+          if (action === 'move') {
+            task.status = btn.dataset.next;
+            saveTasks(`อัปเดตสถานะ "${task.title}" แล้ว`);
+          } else if (action === 'edit') {
+            const newTitle = prompt('แก้ไขชื่องาน:', task.title);
+            if (newTitle !== null && newTitle.trim()) {
+              task.title = newTitle.trim();
+              const newNote = prompt('แก้ไขโน้ต:', task.note || '');
+              if (newNote !== null) task.note = newNote.trim();
+              saveTasks('บันทึกการแก้ไขแล้ว');
+            }
+          } else if (action === 'delete') {
+            tasks = tasks.filter((item) => item.id !== task.id);
+            if (selectedId === task.id) selectedId = null;
+            saveTasks('ลบรายการเรียบร้อยแล้ว');
+          }
+        });
+
+        (columns[task.status] || columns.todo).appendChild(card);
+      });
+
+      Object.entries(columns).forEach(([key, el]) => {
+        if (!el.children.length) {
+          el.innerHTML = '<div class="empty-state">ไม่มีรายการในคอลัมน์นี้</div>';
+        }
+      });
+    }
+
+    document.getElementById('task-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const titleInput = document.getElementById('task-title');
+      const title = titleInput.value.trim();
+      if (!title) return;
+
+      tasks.unshift({
+        id: `task-${Date.now()}`,
+        title,
+        note: document.getElementById('task-note').value.trim(),
+        status: document.getElementById('task-status').value,
+        priority: document.getElementById('task-priority').value,
+        tag: document.getElementById('task-tag').value.trim(),
+        createdDate: todayISO()
+      });
+
+      titleInput.value = '';
+      document.getElementById('task-note').value = '';
+      document.getElementById('task-tag').value = '';
+      saveTasks('เพิ่มงานใหม่แล้ว');
+    });
+
+    document.getElementById('search-input').addEventListener('input', render);
+    document.getElementById('filter-priority').addEventListener('change', render);
+
+    document.getElementById('load-sample-btn').addEventListener('click', () => {
+      tasks = SAMPLE_TASKS.map((t) => ({ ...t, id: `${t.id}-${Date.now()}` }));
+      saveTasks('โหลดข้อมูลตัวอย่างเรียบร้อย');
+    });
+
+    document.getElementById('reset-demo-btn').addEventListener('click', () => {
+      tasks = [];
+      selectedId = null;
+      saveTasks('ล้างข้อมูลเดโมแล้ว');
+    });
+
+    document.getElementById('export-json-btn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(tasks, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `dailyqa-desk-${todayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      document.getElementById('status-message').textContent = 'ส่งออกไฟล์ JSON แล้ว';
+    });
+
+    document.getElementById('import-json-input').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (!Array.isArray(parsed)) throw new Error('Invalid format');
+        tasks = parsed;
+        saveTasks('นำเข้าข้อมูล JSON สำเร็จ');
+      } catch {
+        document.getElementById('status-message').textContent = 'ไฟล์ JSON ไม่ถูกต้อง';
+      }
+      e.target.value = '';
+    });
+
+    render();
+  </script>
+</body>
+</html>
