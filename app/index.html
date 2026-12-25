@@ -291,13 +291,16 @@
       color: var(--ink-muted);
       margin-top: 8px;
     }
+  #status-message:empty {
+    display: none;
+  }
   </style>
 </head>
 <body class="theme-espresso">
   <header class="topbar">
     <div>
       <h1 class="brand-title" data-testid="app-title">DailyQA Desk</h1>
-      <p class="brand-sub">บอร์ดจดงานรายวัน &amp; โน้ตส่วนตัวสำหรับซ้อม Playwright E2E (localStorage)</p>
+      <p class="brand-sub">บอร์ดจดงานรายวัน &amp; โน้ตส่วนตัวสำหรับ Playwright E2E (localStorage)</p>
     </div>
     <div class="toolbar-actions">
       <button type="button" class="btn" id="load-sample-btn" data-testid="load-sample-btn">Load Sample Data</button>
@@ -363,9 +366,9 @@
         </div>
         <div class="field-group" style="margin-top: 10px;">
           <label for="task-note">โน้ตเพิ่มเติม</label>
-          <textarea id="task-note" name="note" rows="2" data-testid="task-note-input" placeholder="บันทึกผลเทสต์สั้น ๆ หรือจุดที่ต้องตามต่อ"></textarea>
+          <textarea id="task-note" name="note" rows="2" data-testid="task-note-input" placeholder="บันทึกผลเทสต์ หรือ จุดที่ต้องตามต่อ"></textarea>
         </div>
-        <div class="selector-hint">
+        <div class="selector-hint" style="display: none;">
           Selectors พร้อมใช้: <code>[data-testid="task-title-input"]</code>, <code>[data-testid="add-task-btn"]</code>, <code>[data-testid="column-todo"]</code>, <code>[data-testid="kpi-done"]</code>
         </div>
       </form>
@@ -374,12 +377,12 @@
     <section class="filter-bar" aria-label="Filters">
       <input type="search" id="search-input" data-testid="search-input" placeholder="ค้นหาชื่องาน โน้ต หรือแท็ก..." style="max-width: 320px;" />
       <select id="filter-priority" data-testid="filter-priority" style="max-width: 180px;">
-        <option value="all">ทุกความสำคัญ</option>
+        <option value="all">All</option>
         <option value="high">High</option>
         <option value="medium">Medium</option>
         <option value="low">Low</option>
       </select>
-      <span id="status-message" data-testid="status-message" style="font-size: 0.85rem; color: var(--ink-muted);"></span>
+      <span id="status-message" data-testid="status-message" style="font-size: 0.85rem; color: #166534; background-color: #dcfce7; padding: 6px 12px; border-radius: 6px; font-weight: 500;"></span>
     </section>
 
     <section class="board-grid" aria-label="Kanban Board">
