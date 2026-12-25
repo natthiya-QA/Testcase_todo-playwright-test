@@ -1,11 +1,9 @@
 # DailyQA Desk — Playwright Automation Project
 
-โปรเจกต์นี้พัฒนาต่อยอดจากชุดฝึกเดิม (`Testcase_todo-playwright-test`) 
-โดยสร้างเว็บจดงานและโน้ตประจำวันส่วนตัวชื่อ **DailyQA Desk** (ธีมขาว–น้ำตาล–ดำ รองรับภาษาไทย, KPI Dashboard, `localStorage` และ `data-testid`) 
+โปรเจกต์นี้พัฒนาสร้างเว็บจดงานและโน้ตประจำวันส่วนตัวชื่อ **DailyQA Desk** `localStorage` และ `data-testid`) 
 เพื่อใช้ทำ Automated Testing ด้วย Playwright และเตรียมพร้อมสำหรับ Live Coding
 
 > **Note:** เว็บหลักของ repo นี้คือ **DailyQA Desk** ที่สร้างขึ้นเองในโฟลเดอร์ `app/`
-> ส่วนเว็บเดโมสาธารณะเดิม ([To-Do List](https://abhigyank.github.io/To-Do-List/)) เป็นของบุคคลอื่นและใช้เป็นจุดอ้างอิงย้อนหลังเท่านั้น (ไม่ได้เป็นเจ้าของหรือดูแลโดย repository นี้)
 
 ## โครงสร้างหลัก
 - `app/index.html` — เว็บแอป DailyQA Desk (Dashboard, บอร์ดงาน, ปุ่ม Load Sample Data / Reset Demo / Export-Import JSON)
